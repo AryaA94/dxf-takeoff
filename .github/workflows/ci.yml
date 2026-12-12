@@ -19,7 +19,7 @@ jobs:
         if: matrix.python-version == '3.13'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
       - name: Install
-        run: pip install -r requirements.txt -e .
+        run: pip install -r requirements.txt -r requirements-gui.txt -e .
       - name: Unit tests
         run: pytest -q -rs
       - name: Samples vs hand calculations
