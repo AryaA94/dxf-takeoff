@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
+
+# make the package importable when the repo is not pip-installed (e.g. Streamlit Community Cloud)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import ezdxf
 import streamlit as st

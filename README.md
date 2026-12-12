@@ -98,6 +98,10 @@ pip install -r requirements-gui.txt
 streamlit run app/streamlit_app.py
 ```
 
+To host it for free on Streamlit Community Cloud: sign in at share.streamlit.io with GitHub,
+create an app from this repo with main file `app/streamlit_app.py`, and pick Python 3.12 or newer
+in the advanced settings. It installs [app/requirements.txt](app/requirements.txt).
+
 ![Streamlit app](docs/gui_electrical.png)
 
 ## Sample drawings

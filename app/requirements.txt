@@ -1,0 +1,7 @@
+# Used by Streamlit Community Cloud. Keep in step with ../requirements.txt and ../requirements-gui.txt
+ezdxf==1.4.5
+matplotlib==3.11.2
+numpy==2.5.5
+openpyxl==3.1.5
+PyYAML==6.0.4
+streamlit==1.68.0
