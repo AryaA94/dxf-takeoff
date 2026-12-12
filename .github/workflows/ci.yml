@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install LibreOffice (recalculates the Excel formulas in tests)
+        if: matrix.python-version == '3.13'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
+      - name: Install
+        run: pip install -r requirements.txt -e .
+      - name: Unit tests
+        run: pytest -q -rs
+      - name: Samples vs hand calculations
+        run: python scripts/verify_samples.py
