@@ -82,7 +82,11 @@ def write_workbook(result: Result, mapping: Mapping, path: str | Path, drawing: 
 
     for ws in (summary, detail, unmapped, info):
         for i, col in enumerate(ws.iter_cols(max_row=min(ws.max_row, 200)), start=1):
-            width = max((len(str(c.value)) for c in col if c.value is not None), default=8)
+            width = max((12 if str(c.value).startswith("=") else len(str(c.value)) for c in col if c.value is not None), default=8)
             ws.column_dimensions[get_column_letter(i)].width = min(max(10, width + 2), 60)
+        ws.page_setup.orientation = "landscape"  # print one page wide
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
     wb.save(path)
     return Path(path)
