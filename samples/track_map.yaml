@@ -1,0 +1,8 @@
+rate_note: "EXAMPLE ONLY, not real prices"
+alignment:
+  layer: TRACK-CL
+  start: "10+000"
+items:
+  - {name: Track centreline (straight), layer: TRACK-CL, measure: length, unit: m, rate: 1200}
+  - {name: Track curve (arcs), layer: TRACK-CURVE, measure: length, unit: m, rate: 1500}
+  - {name: Sleeper, block: SLEEPER, measure: count, unit: ea, waste: 0.02, rate: 85}

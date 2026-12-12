@@ -1,0 +1,7 @@
+rate_note: "EXAMPLE ONLY, not real prices"
+items:
+  - {name: Office floor area, layer: A-AREA, measure: area, unit: m2}
+  - {name: Luminaire, block: LUM, measure: count, unit: ea, rate: 180}
+  - {name: Receptacle, block: REC, measure: count, unit: ea, rate: 45}
+  - {name: Desk pod, block: DESK-POD, measure: count, unit: ea}
+  - {name: Cable run, layer: E-CABLE, measure: length, unit: m, waste: 0.10, rate: 14}

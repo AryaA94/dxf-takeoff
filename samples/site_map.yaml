@@ -1,0 +1,7 @@
+rate_note: "EXAMPLE ONLY, not real prices"
+items:
+  - {name: Building pad, layer: PAD, measure: area, unit: m2, rate: 95}
+  - {name: Lawn, layer: LAWN, measure: area, unit: m2, waste: 0.10, rate: 12}
+  - {name: Pond, layer: POND, measure: area, unit: m2}
+  - {name: Curb, layer: CURB, measure: length, unit: m, waste: 0.05, rate: 60}
+  - {name: Old curb (frozen layer), layer: CURB-OLD, measure: length, unit: m}

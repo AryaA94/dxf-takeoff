@@ -1,0 +1,73 @@
+# Hand-calculated quantities for the generated sample drawings.
+# Tolerances: lengths and areas must match to 1e-6 relative; counts exactly.
+# pi is taken as 3.14159265359.
+
+track:
+  drawing: track.dxf
+  mapping: track_map.yaml
+  units_warning: false
+  quantities:
+    Track centreline (straight):
+      expected: 1000.0
+      calc: "LWPOLYLINE (0,0)-(1000,0): 1000 m"
+    Track curve (arcs):
+      expected: 436.332313
+      calc: "R500 x 30deg = 500*pi/6 = 261.799388; R1000 x 10deg = 1000*pi/18 = 174.532925; sum = 436.332313 m"
+    Sleeper:
+      expected: 1667
+      calc: "inserted at x = 0.6*i for i = 0..1666 (999.6 <= 1000 < 1000.2): 1666 + 1 = 1667"
+  chainage:
+    - item: Sleeper
+      from: "10+000"
+      to: "10+500"
+      expected: 834
+      calc: "chainage = 10000 + 0.6*i; 0 <= 0.6*i < 500 -> i = 0..833 (499.8), 834 sleepers"
+    - item: Sleeper
+      from: "10+100"
+      to: "10+200"
+      expected: 167
+      calc: "100 <= 0.6*i < 200 -> i = 167 (100.2) .. 333 (199.8), 333 - 167 + 1 = 167"
+
+site:
+  drawing: site.dxf
+  mapping: site_map.yaml
+  units_warning: false
+  quantities:
+    Building pad:
+      expected: 240.0
+      calc: "20000 mm x 12000 mm = 20 m x 12 m = 240 m2"
+    Lawn:
+      expected: 74.137167
+      calc: "10 m x 6 m rectangle = 60, plus semicircle (bulge 1) on the 6 m side, r = 3: pi*9/2 = 14.137167; 74.137167 m2"
+    Pond:
+      expected: 19.634954
+      calc: "circle r = 2500 mm = 2.5 m: pi*2.5^2 = 19.634954 m2"
+    Curb:
+      expected: 53.607207
+      calc: "lines 30 m + 12.5 m; 90deg bulge arc on a 10 m chord: r = 10/(2 sin 45deg) = 7.071068, length = r*pi/2 = 11.107207; total 53.607207 m"
+    Old curb (frozen layer):
+      expected: 0
+      calc: "layer CURB-OLD is frozen, skipped by default (one 100 m line)"
+  skipped: {CURB-OLD: 1}
+  unmapped: {TREES: 3, NOTES: 1}
+
+electrical:
+  drawing: electrical.dxf
+  mapping: electrical_map.yaml
+  units_warning: true
+  quantities:
+    Office floor area:
+      expected: 600.0
+      calc: "30 x 20 = 600 m2 (units unset, assumed metres)"
+    Luminaire:
+      expected: 14
+      calc: "array 3 rows x 4 columns = 12, plus 2 single inserts = 14"
+    Receptacle:
+      expected: 12
+      calc: "6 single inserts + 3 DESK-POD inserts x 2 nested REC each = 12"
+    Desk pod:
+      expected: 3
+      calc: "3 inserts"
+    Cable run:
+      expected: 29.424778
+      calc: "(0,0)-(12,0)-(12,8) = 12 + 8 = 20; semicircle (bulge -1) on a 6 m chord, r = 3: 3*pi = 9.424778; total 29.424778 m"
