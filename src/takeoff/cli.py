@@ -16,11 +16,29 @@ def _common(p):
     p.add_argument("--map", required=True, help="mapping.yaml")
     p.add_argument("--include-hidden", action="store_true", help="also measure frozen and off layers")
     p.add_argument("--assume-units", help="units to use when $INSUNITS is unset, e.g. mm or m")
+    z = p.add_mutually_exclusive_group()
+    z.add_argument("--zone-rect", help="only take off inside x1,y1,x2,y2 (metres); use --zone-rect=... if it starts with -")
+    z.add_argument("--zone-poly", help="only take off inside polygon x,y;x,y;x,y (metres)")
+
+
+def _zone(args):
+    from .zones import parse_polygon, parse_rect
+
+    if getattr(args, "zone_rect", None):
+        return parse_rect(args.zone_rect)
+    if getattr(args, "zone_poly", None):
+        return parse_polygon(args.zone_poly)
+    return None
 
 
 def _load(args):
     mapping = load_mapping(args.map)
     result = run_file(args.drawing, mapping, include_hidden=args.include_hidden, assume_units=args.assume_units)
+    zone = _zone(args)
+    if zone:
+        from .zones import filter_zone
+
+        result = filter_zone(result, zone)
     for w in result.warnings:
         print(f"WARNING: {w}", file=sys.stderr)
     return mapping, result
@@ -64,6 +82,25 @@ def cmd_chainage(args) -> int:
     return 0
 
 
+def cmd_diff(args) -> int:
+    from .diff import diff_results, format_diff
+
+    mapping = load_mapping(args.map)
+    kw = dict(include_hidden=args.include_hidden, assume_units=args.assume_units)
+    old, new = run_file(args.old, mapping, **kw), run_file(args.new, mapping, **kw)
+    zone = _zone(args)
+    if zone:
+        from .zones import filter_zone
+
+        old, new = filter_zone(old, zone), filter_zone(new, zone)
+    changes = diff_results(old, new, mapping)
+    print(f"Rev A: {Path(args.old).name}   Rev B: {Path(args.new).name}")
+    print(format_diff(changes, only_changed=args.only_changed))
+    n = sum(1 for c in changes if c.delta != 0)
+    print(f"{n} of {len(changes)} items changed")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="takeoff", description="Quantity take-off from DXF drawings")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -81,6 +118,17 @@ def build_parser() -> argparse.ArgumentParser:
     ch.add_argument("--start", help="chainage of the alignment start, e.g. 10+000")
     ch.add_argument("--max-offset", type=float, help="ignore items further than this from the alignment (m)")
     ch.set_defaults(func=cmd_chainage)
+    df = sub.add_parser("diff", help="compare quantities between two drawing revisions")
+    df.add_argument("old", help="earlier revision (DXF)")
+    df.add_argument("new", help="later revision (DXF)")
+    df.add_argument("--map", required=True, help="mapping.yaml")
+    df.add_argument("--include-hidden", action="store_true")
+    df.add_argument("--assume-units")
+    dz = df.add_mutually_exclusive_group()
+    dz.add_argument("--zone-rect")
+    dz.add_argument("--zone-poly")
+    df.add_argument("--only-changed", action="store_true", help="hide items with no change")
+    df.set_defaults(func=cmd_diff)
     return ap
 
 

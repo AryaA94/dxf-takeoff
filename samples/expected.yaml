@@ -71,3 +71,41 @@ electrical:
     Cable run:
       expected: 29.424778
       calc: "(0,0)-(12,0)-(12,8) = 12 + 8 = 20; semicircle (bulge -1) on a 6 m chord, r = 3: 3*pi = 9.424778; total 29.424778 m"
+
+# ---------------------------------------------------------------- stretch goals
+
+zones:
+  - sample: site
+    rect: "-1,-5,45,13"
+    calc: "reference point = bounding-box centre (metres): pad (10,6) in; lawn (36.5,3) in;
+           curb lines (15,-2) and (6.25,-4) in; curb arc (55,-1.04) out; pond (25,20) out"
+    quantities:
+      Building pad: 240.0
+      Lawn: 74.137167
+      Pond: 0
+      Curb: 42.5
+  - sample: electrical
+    poly: "0,0;15,0;15,20;0,20"
+    calc: "left half of the room (x <= 15): luminaire array columns x = 4.5, 10.5 -> 2 x 3 = 6;
+           receptacles: 3 on the left wall + nested at x = 8.5, 10.5, 14.5 -> 6;
+           desk pods at x = 8, 14 -> 2; floor area centre (15,10) is on the edge -> included;
+           cable runs: L-run centre (6,4) in, arc centre (3,11.5) in -> 29.424778"
+    quantities:
+      Office floor area: 600.0
+      Luminaire: 6
+      Receptacle: 6
+      Desk pod: 2
+      Cable run: 29.424778
+
+revision:
+  old: site
+  new: site_rev_b
+  mapping: site_map.yaml
+  calc: "pad 20x12 -> 24x12 m: 240 -> 288 (+48); curb 30 m line -> 36 m: 53.607207 -> 59.607207 (+6);
+         pond removed: 19.634954 -> 0; lawn and old curb unchanged"
+  changes:
+    Building pad: [240.0, 288.0]
+    Lawn: [74.137167, 74.137167]
+    Pond: [19.634954, 0]
+    Curb: [53.607207, 59.607207]
+    Old curb (frozen layer): [0, 0]

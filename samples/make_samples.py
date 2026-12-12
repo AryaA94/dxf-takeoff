@@ -34,17 +34,24 @@ def track(path: Path) -> None:
     doc.saveas(path)
 
 
-def site(path: Path) -> None:
-    """Millimetres (to exercise unit conversion)."""
+def site(path: Path, rev: str = "A") -> None:
+    """Millimetres (to exercise unit conversion).
+
+    Revision B (for the diff mode): building pad widened from 20 m to 24 m,
+    the 30 m curb line extended to 36 m, the pond removed.
+    """
+    pad_w = 24000 if rev == "B" else 20000
+    curb_end = 36000 if rev == "B" else 30000
     doc = ezdxf.new("R2010")
     doc.header["$INSUNITS"] = 4
     doc.layers.add("CURB-OLD").freeze()
     msp = doc.modelspace()
-    msp.add_lwpolyline([(0, 0), (20000, 0), (20000, 12000), (0, 12000)], close=True, dxfattribs={"layer": "PAD"})
+    msp.add_lwpolyline([(0, 0), (pad_w, 0), (pad_w, 12000), (0, 12000)], close=True, dxfattribs={"layer": "PAD"})
     lawn = [(30000, 0, 0), (40000, 0, 1.0), (40000, 6000, 0), (30000, 6000, 0)]  # bulge 1 = semicircle
     msp.add_lwpolyline(lawn, format="xyb", close=True, dxfattribs={"layer": "LAWN"})
-    msp.add_circle((25000, 20000), 2500, dxfattribs={"layer": "POND"})
-    msp.add_line((0, -2000), (30000, -2000), dxfattribs={"layer": "CURB"})
+    if rev == "A":
+        msp.add_circle((25000, 20000), 2500, dxfattribs={"layer": "POND"})
+    msp.add_line((0, -2000), (curb_end, -2000), dxfattribs={"layer": "CURB"})
     msp.add_line((0, -4000), (12500, -4000), dxfattribs={"layer": "CURB"})
     b = math.tan(math.radians(90) / 4)  # 90 degree arc
     msp.add_lwpolyline([(50000, 0, b), (60000, 0, 0)], format="xyb", dxfattribs={"layer": "CURB"})
@@ -80,7 +87,11 @@ def electrical(path: Path) -> None:
     doc.saveas(path)
 
 
-SAMPLES = {"track": track, "site": site, "electrical": electrical}
+def site_rev_b(path: Path) -> None:
+    site(path, rev="B")
+
+
+SAMPLES = {"track": track, "site": site, "site_rev_b": site_rev_b, "electrical": electrical}
 
 
 def build_all(outdir: Path) -> dict[str, Path]:

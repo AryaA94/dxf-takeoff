@@ -19,8 +19,12 @@ sys.path.insert(0, str(ROOT / "samples"))
 from make_samples import build_all  # noqa: E402
 
 from takeoff.core import run_file  # noqa: E402
+from takeoff.diff import diff_results  # noqa: E402
 from takeoff.mapping import load_mapping  # noqa: E402
 from takeoff.stationing import alignment_from_result, parse_station, quantity_between  # noqa: E402
+from takeoff.zones import filter_zone, parse_polygon, parse_rect  # noqa: E402
+
+STRETCH_KEYS = {"zones", "revision"}
 
 REL_TOL = 1e-6
 
@@ -42,6 +46,8 @@ def verify(outdir: Path) -> tuple[list[dict], bool]:
                      "diff": got - exp, "pass": good})
 
     for sample, spec in expected.items():
+        if sample in STRETCH_KEYS:
+            continue
         mapping = load_mapping(ROOT / "samples" / spec["mapping"])
         res = run_file(paths[sample], mapping)
         totals = res.totals()
@@ -66,6 +72,24 @@ def verify(outdir: Path) -> tuple[list[dict], bool]:
                 ok &= good
                 rows.append({"sample": sample, "item": f"{key} entities by layer", "unit": "",
                              "expected": spec[key], "tool": got, "diff": "", "pass": good})
+    for z in expected.get("zones", []):
+        spec = expected[z["sample"]]
+        mapping = load_mapping(ROOT / "samples" / spec["mapping"])
+        poly = parse_rect(z["rect"]) if "rect" in z else parse_polygon(z["poly"])
+        label = f"zone rect {z['rect']}" if "rect" in z else f"zone poly {z['poly']}"
+        totals = filter_zone(run_file(paths[z["sample"]], mapping), poly).totals()
+        units = {i.name: i.unit for i in mapping.items}
+        for item, exp in z["quantities"].items():
+            add(z["sample"], f"{item} ({label})", units[item], exp, totals.get(item, 0.0))
+
+    rev = expected.get("revision")
+    if rev:
+        mapping = load_mapping(ROOT / "samples" / rev["mapping"])
+        changes = diff_results(run_file(paths[rev["old"]], mapping), run_file(paths[rev["new"]], mapping), mapping)
+        by_name = {c.item: c for c in changes}
+        for item, (old, new) in rev["changes"].items():
+            c = by_name[item]
+            add(f"{rev['old']} -> {rev['new']}", f"{item} change", c.unit, new - old, c.delta)
     return rows, ok
 
 
