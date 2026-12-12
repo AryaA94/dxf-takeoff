@@ -91,12 +91,16 @@ Rev A: site.dxf   Rev B: site_rev_b.dxf
 ```
 
 **Web GUI (optional).** Upload a DXF and a mapping, see the summary and markup, download the
-Excel report.
+Excel report. There is no hosted demo; the app runs on your own machine. After the Quickstart:
 
 ```bash
 pip install -r requirements-gui.txt
 streamlit run app/streamlit_app.py
 ```
+
+It opens at http://localhost:8501. Use the generated files in `samples/` (for example
+`electrical.dxf` with `electrical_map.yaml`) to see how it should work; the screenshot below shows
+that case.
 
 To host it for free on Streamlit Community Cloud: sign in at share.streamlit.io with GitHub,
 create an app from this repo with main file `app/streamlit_app.py`, and pick Python 3.12 or newer
