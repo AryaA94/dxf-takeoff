@@ -5,6 +5,9 @@ lengths, areas and block counts by layer, converts drawing units to metres, coun
 between two chainages along an alignment, filters by zone, compares two drawing revisions, and writes an Excel schedule with live formulas plus
 a coloured markup of what was measured. An optional Streamlit web page does the same from a browser.
 
+**Live demo:** https://dxf-takeoff-tanjmbp3uezlm2uyyvzgyf.streamlit.app (free hosting, so it may take
+a minute to wake up). Pick one of the generated sample drawings or upload your own DXF and mapping.
+
 A take-off is the list of quantities (metres of curb, square metres of paving, number of light
 fittings, number of sleepers) that a cost estimate is built from. This tool reads the drawing
 geometry directly instead of measuring by hand on a PDF.
@@ -91,7 +94,8 @@ Rev A: site.dxf   Rev B: site_rev_b.dxf
 ```
 
 **Web GUI (optional).** Upload a DXF and a mapping, see the summary and markup, download the
-Excel report. There is no hosted demo; the app runs on your own machine. After the Quickstart:
+Excel report, or pick a built-in sample drawing. A hosted copy is linked at the top; to run it
+on your own machine after the Quickstart:
 
 ```bash
 pip install -r requirements-gui.txt
